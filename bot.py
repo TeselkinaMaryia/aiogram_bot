@@ -147,10 +147,27 @@ async def mailing_text(message: Message, state: FSMContext):
     await message.answer(f"Рассылка ушла {len(users)} пользователям!")
 
 
-# ---------- Запуск ----------
+from aiohttp import web
+import os
 
+async def handle(request):
+    return web.Response(text="Bot is running")
+
+async def start_web_server():
+    app = web.Application()
+    app.router.add_get('/', handle)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 10000))
+    site = web.TCPSite(runner, '0.0.0.0', port)
+    await site.start()
+
+# --- Немного меняем запуск, чтобы работал и сайт, и бот ---
 async def main():
     print("Бот запущен!")
+    # Запускаем сайт-заглушку в фоне
+    asyncio.create_task(start_web_server()) 
+    # Запускаем самого бота
     await dp.start_polling(bot)
 
 
